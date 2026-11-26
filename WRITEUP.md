@@ -59,8 +59,8 @@ a committed key first and replays it. Otherwise it `INSERT … ON CONFLICT DO NO
   ourselves.
 
 A crash between "quota moved" and "key stored" is impossible because it is one commit. The
-body hash is SHA-256 over the canonical (sorted) lines plus the issue id. A different hash
-means 409 `idempotency_conflict`. Only accepted outcomes are stored, so a retry of a declined
+body hash is SHA-256 over the canonical (sorted) lines, stored with the key along with the issue
+id. A different hash or a different issue means 409 `idempotency_conflict`. Only accepted outcomes are stored, so a retry of a declined
 request is re-evaluated. Keys live as long as the issue's book. In production I'd purge them
 some days after allotment.
 
