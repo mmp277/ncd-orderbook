@@ -1,0 +1,45 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ncd
+          POSTGRES_PASSWORD: ncd
+          POSTGRES_DB: ncd
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ncd" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://ncd:ncd@localhost:5432/ncd
+      LOG_LEVEL: silent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Clean checkout -> docker compose up -> quick burst against it.
+      - run: docker compose up --build -d
+      - run: |
+          for i in $(seq 1 60); do curl -fs localhost:8080/readyz && break; sleep 2; done
+      - run: CLIENTS=2000 QUOTA_IV=5000 S1_CAP=400 SHARED_PANS=10 node burst/burst.mjs http://localhost:8080 local-admin-key
+      - if: always()
+        run: docker compose logs app | tail -n 50
