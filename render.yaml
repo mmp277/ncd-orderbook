@@ -1,0 +1,20 @@
+# Render Blueprint: free Docker web service. The database is a free Neon Postgres
+# (set DATABASE_URL to its *direct*, non-pooled connection string with sslmode=require).
+services:
+  - type: web
+    name: ncd-orderbook
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /readyz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_POOL_MAX
+        value: "20"
+      - key: LOG_LEVEL
+        value: info
