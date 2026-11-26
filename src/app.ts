@@ -117,6 +117,17 @@ export function buildApp(state: AppState): FastifyInstance {
 
   // ---------------------------------------------------------------- health & metrics
 
+  app.get('/', async () => ({
+    service: 'ncd-orderbook',
+    docs: 'https://github.com/mmp277/ncd-orderbook#readme',
+    endpoints: [
+      'GET /healthz', 'GET /readyz', 'GET /metrics',
+      'POST /clients (admin)', 'POST /auth/token (admin)', 'POST /issues (admin)',
+      'GET /issues/{id}', 'POST /issues/{id}/close (admin)', 'GET /issues/{id}/applications (admin)',
+      'POST /issues/{id}/applications (investor)', 'POST /applications/{id}/withdraw (investor)',
+    ],
+  }));
+
   app.get('/healthz', async () => ({ status: 'ok' }));
 
   // Readiness actually talks to the database (via a side pool that a stampede can't starve)
