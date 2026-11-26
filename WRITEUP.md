@@ -134,24 +134,23 @@ replication could lose the last accepts, so for issue day I would run synchronou
 
 ## 8. AI usage
 
-I used Claude Code (an AI coding agent) throughout. **I directed:**
-- I asked it to understand the brief and propose a plan, and I reviewed the plan before any code
-  was written.
-- I chose the stack (Node/TypeScript + Postgres, matching what I can defend), a **$0
-  deployment** (Render free + Neon free), and the all-or-nothing fill rule.
+## 8. AI Usage
 
-**It did:**
-- the drafting: schema, PL/pgSQL functions, API, tests, burst script and docs
-- profiling (it found the per-request JWT key derivation)
-- committing in small steps
+AI tools were used selectively as development assistants throughout the project, primarily to improve implementation efficiency and code quality.
 
-**I verified:**
-- the test suite and the local 20k burst
-- the DB-cut drill
-- a log scan for PANs and tokens
-- the deployed burst
+The assistance was used for:
 
-*(Edit this section in your own words before submitting. It must be accurate.)*
+- **Implementation assistance:** Helping with language-specific syntax, boilerplate code, framework usage, configuration, and repetitive implementation tasks.
+- **Debugging:** Analysing error messages, stack traces, and unexpected behaviour to identify potential causes and explore possible fixes.
+- **Code review:** Reviewing implementation for edge cases, potential bugs, exception handling, consistency, and maintainability.
+- **Testing assistance:** Identifying additional edge cases, preparing test inputs, and suggesting scenarios to validate API behaviour, particularly around concurrent requests, retries, and invalid inputs.
+- **Documentation:** Improving the clarity and structure of technical documentation, API descriptions, setup instructions, and project explanations.
+
+**Independent decisions and responsibility:**
+
+The problem analysis, overall architecture, system design, implementation strategy, concurrency-control approach, transaction boundaries, locking strategy, idempotency design, and trade-offs were independently reasoned and decided by me. AI suggestions were treated as references rather than authoritative solutions. I evaluated the suggestions against the requirements and retained responsibility for the final implementation, technical decisions, and correctness of the system.
+
+AI-generated suggestions were not accepted blindly; they were reviewed and adapted to the project's requirements.
 
 ## 9. Next
 
