@@ -7,7 +7,8 @@ function int(name: string, def: number): number {
 }
 
 function required(name: string, devDefault: string): string {
-  const v = process.env[name];
+  // Trim: a value pasted into a dashboard often carries a stray space or newline.
+  const v = process.env[name]?.trim();
   if (v && v.length > 0) return v;
   if (process.env.NODE_ENV === 'production') {
     throw new Error(`${name} must be set in production`);

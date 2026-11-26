@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { config } from './config';
 import { pool } from './db';
 import { sidePool } from './metrics';
@@ -11,6 +12,12 @@ async function main() {
   // Listen first so /healthz answers during a cold start; /readyz stays 503 until the
   // database is reachable and migrated. Migration retries until the DB comes up.
   await app.listen({ port: config.port, host: config.host });
+  // A short hash prefix lets an operator confirm which admin key is configured without the
+  // key itself ever appearing in logs.
+  app.log.info(
+    { admin_key_fingerprint: createHash('sha256').update(config.adminKey).digest('hex').slice(0, 8) },
+    'admin key loaded',
+  );
 
   (async function migrateWithRetry(attempt = 1): Promise<void> {
     try {
