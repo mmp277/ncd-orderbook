@@ -5,7 +5,10 @@ export const pool = new Pool({
   connectionString: config.databaseUrl,
   max: config.dbPoolMax,
   connectionTimeoutMillis: config.dbAcquireTimeoutMs,
+  // Close idle connections well before a serverless Postgres (e.g. Neon) suspends, so we never
+  // hand a dead connection to a request.
   idleTimeoutMillis: 30_000,
+  keepAlive: true,
   statement_timeout: config.statementTimeoutMs,
   application_name: 'ncd-orderbook',
 });
