@@ -1,9 +1,11 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createSecretKey, timingSafeEqual } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { config } from './config';
 
 const adminKeyBuf = Buffer.from(config.adminKey);
+// Build the HMAC key once; passing a string makes jsonwebtoken re-derive a KeyObject per call.
+const jwtKey = createSecretKey(Buffer.from(config.jwtSecret));
 
 function bearer(req: FastifyRequest): string | undefined {
   const h = req.headers.authorization;
@@ -26,7 +28,7 @@ export async function requireAdmin(req: FastifyRequest, reply: FastifyReply): Pr
 }
 
 export function signToken(clientCode: string): string {
-  return jwt.sign({}, config.jwtSecret, {
+  return jwt.sign({}, jwtKey, {
     algorithm: 'HS256',
     subject: clientCode,
     expiresIn: config.tokenTtlSeconds,
@@ -39,7 +41,7 @@ export function investorFromRequest(req: FastifyRequest): string | undefined {
   const token = bearer(req);
   if (!token) return undefined;
   try {
-    const payload = jwt.verify(token, config.jwtSecret, {
+    const payload = jwt.verify(token, jwtKey, {
       algorithms: ['HS256'],
       issuer: 'ncd-orderbook',
     }) as jwt.JwtPayload;
