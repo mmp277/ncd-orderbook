@@ -85,7 +85,9 @@ missing id.
 What limits throughput is that **accepts on one category are serialised**: each holds the
 Category IV row from its guarded update until commit, and commit includes the WAL fsync. That
 ceiling is roughly `1 / (server work + commit latency)` per category. Measured locally:
-21,953 requests (516 accepts) in 6.2 s, p99 488 ms. The fast path takes most of the load
+21,953 requests (516 accepts) in 6.2 s, p99 488 ms. On the live free tier (Render ≈0.1 CPU +
+Neon, Singapore): 21,987 requests (588 accepts), 0 5xx, p50 2.1 s, p99 3.6 s, 26/26 checks. There
+the instance CPU, not the row lock, is the bottleneck. The fast path takes most of the load
 because declines don't lock.
 
 To raise the ceiling without giving up correctness:

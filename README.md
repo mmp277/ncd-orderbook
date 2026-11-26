@@ -59,8 +59,17 @@ It needs only Node 18+ (no `npm install`). It:
 Tunables (env vars): `CLIENTS` `CONCURRENCY` `QUOTA_IV` `S1_CAP` `SHARED_PANS` `RETRY_PCT`
 `CLOSE_AT` `TIMEOUT_MS`.
 
-Last local run (20k clients, 21,953 requests, laptop, Postgres 17): 3,539 req/s, p50 99 ms,
-p99 488 ms, 0 5xx, 26/26 checks passed.
+Results:
+
+| Target | Requests | 5xx | p50 / p99 | Checks |
+|---|---|---|---|---|
+| **Live**: Render free (≈0.1 CPU) + Neon free, Singapore | 21,987 (20k clients) | 0 | 2.1 s / 3.6 s | 26/26 |
+| Local laptop, Postgres 17 | 21,953 (20k clients) | 0 | 99 ms / 488 ms | 26/26 |
+
+In the live run Category IV sold out at exactly 20,000/20,000, `GET /issues/{id}` was polled 46
+times during the burst with 0 invariant violations, and the metrics matched the observed
+outcomes to the unit. Live latency is dominated by the free instance's CPU share while 400
+requests are in flight; no request failed or timed out.
 
 ## API
 
