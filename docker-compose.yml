@@ -1,0 +1,35 @@
+# `docker compose up` gives a working service on http://localhost:8080 with no manual steps.
+# Migrations run automatically on startup. Override the dev secrets with a .env file.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ncd
+      POSTGRES_PASSWORD: ncd
+      POSTGRES_DB: ncd
+    command: ["postgres", "-c", "max_connections=200"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ncd -d ncd"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://ncd:ncd@db:5432/ncd
+      ADMIN_KEY: ${ADMIN_KEY:-local-admin-key}
+      JWT_SECRET: ${JWT_SECRET:-local-jwt-secret-change-me}
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
