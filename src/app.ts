@@ -24,6 +24,17 @@ function unauthorized(reply: FastifyReply) {
   return reply.code(401).send({ error: 'unauthorized', message: 'missing or invalid bearer token' });
 }
 
+const NET_ERRORS = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN', 'EPIPE']);
+function isDbUnavailable(err: any): boolean {
+  const code = String(err?.code ?? '');
+  return (
+    NET_ERRORS.has(code) ||
+    code.startsWith('08') || // connection exceptions
+    code === '57P01' || code === '57P02' || code === '57P03' || // admin shutdown / crash / cannot connect now
+    /Connection terminated|timeout exceeded when trying to connect/i.test(String(err?.message ?? ''))
+  );
+}
+
 function notFound(reply: FastifyReply, what = 'not found') {
   return reply.code(404).send({ error: 'not_found', message: what });
 }
@@ -91,6 +102,12 @@ export function buildApp(state: AppState): FastifyInstance {
     if (status < 500) {
       // Malformed JSON, wrong content type, etc. are input problems, not server problems.
       return unprocessable(reply, 'malformed_request', err.message);
+    }
+    if (isDbUnavailable(err)) {
+      // Nothing was decided: the transaction never committed, so a retry is safe (and the
+      // idempotency key makes it exactly-once).
+      req.log.warn({ err }, 'database unavailable');
+      return reply.code(503).header('Retry-After', '1').send({ error: 'database_unavailable', request_id: req.id });
     }
     req.log.error({ err }, 'unhandled error');
     return reply.code(500).send({ error: 'internal', request_id: req.id });

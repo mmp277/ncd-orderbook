@@ -18,4 +18,4 @@ burst:
 
 # Smaller smoke burst (2k clients).
 burst-quick:
-	CLIENTS=2000 QUOTA_IV=5000 S1_CAP=400 node burst/burst.mjs $(BASE_URL) $(ADMIN_KEY)
+	CLIENTS=2000 QUOTA_IV=5000 S1_CAP=400 SHARED_PANS=10 node burst/burst.mjs $(BASE_URL) $(ADMIN_KEY)
